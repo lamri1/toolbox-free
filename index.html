@@ -1,120 +1,261 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ToolBox Free — Modular Client-Side Utility Suite</title>
+    <title>ToolBox Free — Pro 100% Client-Side Utility Suite</title>
+
+    <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
             darkMode: 'class',
             theme: {
                 extend: {
-                    fontFamily: { sans: ['Inter', 'Cairo', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
-                    colors: { brand: { 400: '#818cf8', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca' } }
+                    fontFamily: {
+                        sans: ['Inter', 'Cairo', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            400: '#818cf8',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        }
+                    }
                 }
             }
         };
     </script>
+
+    <!-- Client-Side Libraries -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
     <style>
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+
         .checkerboard {
-            background-image: linear-gradient(45deg, #cbd5e1 25%, transparent 25%), linear-gradient(-45deg, #cbd5e1 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #cbd5e1 75%), linear-gradient(-45deg, transparent 75%, #cbd5e1 75%);
-            background-size: 16px 16px; background-position: 0 0, 0 8px, 8px -8px, -8px 0px; background-color: #f8fafc;
+            background-image:
+                linear-gradient(45deg, #cbd5e1 25%, transparent 25%),
+                linear-gradient(-45deg, #cbd5e1 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #cbd5e1 75%),
+                linear-gradient(-45deg, transparent 75%, #cbd5e1 75%);
+            background-size: 16px 16px;
+            background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
+            background-color: #f8fafc;
         }
         .dark .checkerboard {
-            background-image: linear-gradient(45deg, #1e293b 25%, transparent 25%), linear-gradient(-45deg, #1e293b 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #1e293b 75%), linear-gradient(-45deg, transparent 75%, #1e293b 75%);
+            background-image:
+                linear-gradient(45deg, #1e293b 25%, transparent 25%),
+                linear-gradient(-45deg, #1e293b 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #1e293b 75%),
+                linear-gradient(-45deg, transparent 75%, #1e293b 75%);
             background-color: #0f172a;
         }
-        .hero-glow { background: radial-gradient(700px circle at 50% -10%, rgba(99, 102, 241, 0.22), transparent 65%); }
+
+        .hero-glow {
+            background: radial-gradient(700px circle at 50% -10%, rgba(99, 102, 241, 0.22), transparent 65%);
+        }
+        .fade-in { animation: fadeIn 0.22s ease-out forwards; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-[#09090b] dark:text-slate-100 antialiased min-h-screen flex flex-col">
+
+    <!-- Header -->
     <header class="sticky top-0 z-40 border-b border-slate-200/80 dark:border-zinc-800/80 bg-white/85 dark:bg-[#09090b]/85 backdrop-blur-md">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-            <button type="button" id="homeBtn" class="flex items-center gap-2.5 font-bold text-lg">ToolBox <span class="text-xs px-1.5 py-0.5 rounded bg-brand-500/10 text-brand-500">Modular</span></button>
-            <input type="text" id="globalSearch" placeholder="Search tools..." class="hidden md:block w-full max-w-md px-4 py-2 text-sm rounded-xl bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800">
-            <button type="button" id="themeBtn" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-zinc-800 text-xs font-semibold">Theme</button>
+            <button type="button" onclick="showHome()" class="flex items-center gap-2.5 group">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-violet-600 flex items-center justify-center text-white shadow-lg shadow-brand-500/20">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9"></path>
+                    </svg>
+                </div>
+                <div class="flex items-baseline gap-1.5">
+                    <span class="font-bold text-lg tracking-tight">ToolBox</span>
+                    <span class="text-[11px] font-semibold uppercase px-1.5 py-0.5 rounded-md bg-brand-500/10 text-brand-500 border border-brand-500/20">Pro Free</span>
+                </div>
+            </button>
+
+            <div class="hidden md:flex flex-1 max-w-md relative">
+                <input type="text" id="globalSearch" oninput="filterTools()" placeholder="Search tools (PDF, Magic Wand, JSON, QR...)" class="w-full px-4 py-2 text-sm rounded-xl bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 focus:outline-none focus:ring-2 focus:ring-brand-500/40">
+            </div>
+
+            <button type="button" onclick="toggleTheme()" class="p-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-100 dark:bg-zinc-900 text-slate-600 dark:text-zinc-300" aria-label="Toggle theme">
+                <span class="hidden dark:inline text-xs font-semibold">Light</span>
+                <span class="dark:hidden text-xs font-semibold">Dark</span>
+            </button>
         </div>
     </header>
 
+    <!-- Main -->
     <main class="flex-1">
-        <div id="homeView">
+        <div id="homeView" class="fade-in">
             <section class="hero-glow pt-14 pb-10 border-b border-slate-200/60 dark:border-zinc-800/60 text-center px-4">
-                <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight mb-3">Modular Client-Side Utilities</h1>
-                <p class="text-slate-600 dark:text-zinc-400 max-w-2xl mx-auto text-sm sm:text-base">Each tool lives in its own ES module under <code>js/tools/</code> for clean maintenance.</p>
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 mb-5">
+                    100% Client-Side &bull; Real Blob Downloads &bull; Zero Server Uploads
+                </div>
+                <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight mb-4">
+                    Professional Browser Utilities.<br>
+                    <span class="bg-gradient-to-r from-brand-500 via-violet-500 to-fuchsia-500 bg-clip-text text-transparent">Built for Speed &amp; Privacy.</span>
+                </h1>
+                <p class="text-slate-600 dark:text-zinc-400 max-w-2xl mx-auto text-sm sm:text-base">
+                    Upgraded single-file edition with Magic Wand connected background removal, erase/restore brushes, real file-size metrics, before/after comparison, multi-page PDF export, and SVG/PNG downloads.
+                </p>
             </section>
+
             <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-                <div class="flex flex-wrap gap-2 mb-6" id="categoryPills">
-                    <button type="button" data-cat="all" class="cat-pill px-4 py-1.5 rounded-full text-sm font-medium bg-slate-900 text-white dark:bg-white dark:text-zinc-900">All Tools</button>
-                    <button type="button" data-cat="image" class="cat-pill px-4 py-1.5 rounded-full text-sm font-medium bg-slate-100 dark:bg-zinc-900">Image Tools</button>
-                    <button type="button" data-cat="docs" class="cat-pill px-4 py-1.5 rounded-full text-sm font-medium bg-slate-100 dark:bg-zinc-900">PDF &amp; Docs</button>
-                    <button type="button" data-cat="dev" class="cat-pill px-4 py-1.5 rounded-full text-sm font-medium bg-slate-100 dark:bg-zinc-900">Text &amp; Dev</button>
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-7">
+                    <div class="flex flex-wrap gap-2" id="categoryPills">
+                        <button type="button" onclick="setCategory('all')" data-cat="all" class="cat-pill px-4 py-1.5 rounded-full text-sm font-medium bg-slate-900 text-white dark:bg-white dark:text-zinc-900">All Tools</button>
+                        <button type="button" onclick="setCategory('image')" data-cat="image" class="cat-pill px-4 py-1.5 rounded-full text-sm font-medium bg-slate-100 text-slate-600 dark:bg-zinc-900 dark:text-zinc-400 border border-slate-200 dark:border-zinc-800">Image Tools</button>
+                        <button type="button" onclick="setCategory('docs')" data-cat="docs" class="cat-pill px-4 py-1.5 rounded-full text-sm font-medium bg-slate-100 text-slate-600 dark:bg-zinc-900 dark:text-zinc-400 border border-slate-200 dark:border-zinc-800">PDF &amp; Docs</button>
+                        <button type="button" onclick="setCategory('dev')" data-cat="dev" class="cat-pill px-4 py-1.5 rounded-full text-sm font-medium bg-slate-100 text-slate-600 dark:bg-zinc-900 dark:text-zinc-400 border border-slate-200 dark:border-zinc-800">Text &amp; Dev</button>
+                    </div>
+                    <span id="toolCount" class="text-xs text-slate-500">Showing 6 tools</span>
                 </div>
                 <div id="toolsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
             </section>
         </div>
 
-        <div id="workspaceView" class="hidden max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-            <div class="flex items-center justify-between mb-5">
-                <button type="button" id="backBtn" class="px-3.5 py-2 rounded-xl text-sm border border-slate-200 dark:border-zinc-800">← Back to Tools</button>
-                <span id="wsBadge" class="text-xs px-2.5 py-1 rounded-full bg-brand-500/10 text-brand-500"></span>
+        <div id="workspaceView" class="hidden fade-in max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                <button type="button" onclick="showHome()" class="px-3.5 py-2 rounded-xl text-sm font-medium border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900">← Back to Tools</button>
+                <span id="wsBadge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-brand-500/10 text-brand-500 border border-brand-500/20"></span>
             </div>
             <h2 id="wsTitle" class="text-2xl sm:text-3xl font-bold"></h2>
-            <p id="wsDesc" class="text-sm text-slate-500 mt-1 mb-6"></p>
-            <div id="wsContainer" class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 p-5 sm:p-6"></div>
+            <p id="wsDesc" class="text-sm text-slate-600 dark:text-zinc-400 mt-1 mb-6"></p>
+            <div id="wsContainer" class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 p-5 sm:p-6 shadow-sm"></div>
         </div>
     </main>
 
-    <footer class="border-t border-slate-200 dark:border-zinc-800 py-6 text-center text-xs text-slate-500">
-        © 2026 ToolBox Free • 100% Client-Side
+    <!-- Footer -->
+    <footer class="border-t border-slate-200 dark:border-zinc-800 py-7 mt-auto text-center text-sm text-slate-600 dark:text-zinc-400">
+        <div class="flex justify-center gap-6 flex-wrap mb-3">
+            <a href="#" onclick="openInfoModal('about'); return false;" class="hover:text-brand-500">About Us</a>
+            <a href="#" onclick="openInfoModal('privacy'); return false;" class="hover:text-brand-500">Privacy Policy</a>
+            <a href="#" onclick="openInfoModal('terms'); return false;" class="hover:text-brand-500">Terms of Service</a>
+            <a href="#" onclick="openInfoModal('contact'); return false;" class="hover:text-brand-500">Contact Us</a>
+        </div>
+        <p class="text-xs text-slate-500">© 2026 ToolBox Free. 100% Client-Side Processing.</p>
     </footer>
 
+    <!-- Modal -->
+    <div id="infoModal" style="display: none;" class="fixed inset-0 bg-black/60 z-50 items-center justify-center p-4" onclick="if(event.target===this) closeInfoModal()">
+        <div class="bg-white dark:bg-zinc-900 max-w-xl w-full rounded-2xl p-6 border border-slate-200 dark:border-zinc-800 relative">
+            <button type="button" onclick="closeInfoModal()" class="absolute top-4 right-5 text-2xl">&times;</button>
+            <div id="infoModalContent" class="text-sm space-y-2.5"></div>
+        </div>
+    </div>
+
+    <!-- Toast -->
     <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-200">
         <div class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-zinc-900 text-sm font-medium shadow-xl">
             <span id="toastMsg">Ready</span>
         </div>
     </div>
 
-    <script type="module">
-        import * as core from './js/core.js';
-        core.initTheme();
+    <script>
+        const pagesContent = {
+            about: `<h2 class="text-xl font-bold">About Us</h2><p><strong>ToolBox Free</strong> provides privacy-first utilities that run locally in your browser.</p>`,
+            privacy: `<h2 class="text-xl font-bold">Privacy Policy</h2><p>Files are processed in memory on your device and are never uploaded to our servers.</p>`,
+            terms: `<h2 class="text-xl font-bold">Terms of Service</h2><p>Provided "as is" without warranties. Verify critical outputs before publication.</p>`,
+            contact: `<h2 class="text-xl font-bold">Contact Us</h2><p>Email: <a href="mailto:lamriyoucef52@gmail.com" class="text-brand-500 underline">lamriyoucef52@gmail.com</a></p>`
+        };
+        function openInfoModal(k) { document.getElementById('infoModalContent').innerHTML = pagesContent[k] || ''; document.getElementById('infoModal').style.display = 'flex'; }
+        function closeInfoModal() { document.getElementById('infoModal').style.display = 'none'; }
 
         const TOOLS = [
-            { id: 'bg-remover', title: 'Background Remover', category: 'image', categoryLabel: 'Image Tools', description: 'Magic Wand, global color remove, brushes, optional AI cutout, and PNG download.', loader: () => import('./js/tools/bg-remover.js') },
-            { id: 'word-to-pdf', title: 'Word / Text to PDF', category: 'docs', categoryLabel: 'PDF & Docs', description: 'Import .docx with LTR/RTL preview, print-to-PDF, or quick multi-page PDF.', loader: () => import('./js/tools/word-to-pdf.js') },
-            { id: 'image-compressor', title: 'Image Compressor', category: 'image', categoryLabel: 'Image Tools', description: 'Real Blob byte metrics, before/after comparison, and JPEG/WebP/PNG export.', loader: () => import('./js/tools/image-compressor.js') },
-            { id: 'qr-generator', title: 'QR Code Generator', category: 'dev', categoryLabel: 'Text & Dev', description: 'Custom colors, ECC levels, and PNG + SVG downloads.', loader: () => import('./js/tools/qr-generator.js') },
-            { id: 'json-formatter', title: 'JSON Formatter', category: 'dev', categoryLabel: 'Text & Dev', description: 'Upload, beautify, minify, validate, and download .json.', loader: () => import('./js/tools/json-formatter.js') },
-            { id: 'password-gen', title: 'Password Generator', category: 'dev', categoryLabel: 'Text & Dev', description: 'Crypto-strong passwords, entropy meter, and bulk .txt export.', loader: () => import('./js/tools/password-gen.js') }
+            { id: 'bg-remover', title: 'Pro Background Remover', category: 'image', categoryLabel: 'Image Tools', description: 'Magic Wand connected cutout, global color remove, erase/restore brushes, and optional AI cutout.' },
+            { id: 'word-to-pdf', title: 'Rich Word / Text to PDF', category: 'docs', categoryLabel: 'PDF & Docs', description: 'Import .docx with formatting & RTL/Arabic preview, print-to-PDF, or multi-page jsPDF export.' },
+            { id: 'image-compressor', title: 'Pro Image Compressor', category: 'image', categoryLabel: 'Image Tools', description: 'Real Blob byte calculation, savings %, interactive Before/After slider, and JPEG/WebP/PNG export.' },
+            { id: 'qr-generator', title: 'Pro QR Code Generator', category: 'dev', categoryLabel: 'Text & Dev', description: 'Error correction levels (L/M/Q/H), custom colors, and instant PNG + SVG downloads.' },
+            { id: 'json-formatter', title: 'Pro JSON Formatter', category: 'dev', categoryLabel: 'Text & Dev', description: 'Upload .json files, beautify, minify, validate, and download.' },
+            { id: 'password-gen', title: 'Pro Password Generator', category: 'dev', categoryLabel: 'Text & Dev', description: 'Entropy strength meter, custom length, and bulk password generation with .txt export.' }
         ];
 
-        let currentCat = 'all';
+        let currentCategory = 'all';
+        let toastTimer;
 
-        function renderGrid() {
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+            localStorage.setItem('toolbox-theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+        }
+        (function () {
+            if (localStorage.getItem('toolbox-theme') === 'light') document.documentElement.classList.remove('dark');
+        })();
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = msg;
+            el.classList.remove('opacity-0', 'translate-y-4');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add('opacity-0', 'translate-y-4'), 2400);
+        }
+
+        function triggerDownload(blobOrUrl, filename, statusId) {
+            const st = statusId ? document.getElementById(statusId) : null;
+            const url = blobOrUrl instanceof Blob ? URL.createObjectURL(blobOrUrl) : blobOrUrl;
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            if (blobOrUrl instanceof Blob) setTimeout(() => URL.revokeObjectURL(url), 1500);
+            showToast(`Downloaded ${filename}`);
+            if (st) { st.textContent = `Downloaded: ${filename}`; st.className = 'text-xs font-medium text-emerald-500'; }
+        }
+
+        function formatBytes(b) {
+            if (!b) return '0 B';
+            const k = 1024, s = ['B', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(b) / Math.log(k));
+            return (b / Math.pow(k, i)).toFixed(2) + ' ' + s[i];
+        }
+
+        function setCategory(cat) {
+            currentCategory = cat;
+            document.querySelectorAll('.cat-pill').forEach(btn => {
+                btn.className = btn.dataset.cat === cat
+                    ? 'cat-pill px-4 py-1.5 rounded-full text-sm font-medium bg-slate-900 text-white dark:bg-white dark:text-zinc-900'
+                    : 'cat-pill px-4 py-1.5 rounded-full text-sm font-medium bg-slate-100 text-slate-600 dark:bg-zinc-900 dark:text-zinc-400 border border-slate-200 dark:border-zinc-800';
+            });
+            filterTools();
+        }
+
+        function filterTools() {
             const q = (document.getElementById('globalSearch').value || '').toLowerCase().trim();
-            const list = TOOLS.filter(t => (currentCat === 'all' || t.category === currentCat) && (!q || `${t.title} ${t.description}`.toLowerCase().includes(q)));
-            const grid = document.getElementById('toolsGrid');
-            grid.innerHTML = list.map(t => `
-                <button type="button" data-tool="${t.id}" class="tool-card text-left p-5 rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/50 hover:border-brand-500/60 transition-all flex flex-col">
-                    <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-brand-500/10 text-brand-500 w-fit mb-3">${t.categoryLabel}</span>
+            const list = TOOLS.filter(t => (currentCategory === 'all' || t.category === currentCategory) && (!q || `${t.title} ${t.description}`.toLowerCase().includes(q)));
+            document.getElementById('toolCount').textContent = `Showing ${list.length} tools`;
+            document.getElementById('toolsGrid').innerHTML = list.map(t => `
+                <button type="button" onclick="openTool('${t.id}')" class="text-left p-5 rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/50 hover:border-brand-500/60 transition-all flex flex-col">
+                    <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-brand-500/10 text-brand-500 w-fit mb-3">${t.categoryLabel}</span>
                     <h3 class="font-semibold text-base mb-1.5">${t.title}</h3>
-                    <p class="text-sm text-slate-500 flex-1 mb-4">${t.description}</p>
+                    <p class="text-sm text-slate-600 dark:text-zinc-400 flex-1 mb-4">${t.description}</p>
                     <span class="text-xs font-semibold text-brand-500">Launch Tool →</span>
                 </button>
             `).join('');
-
-            grid.querySelectorAll('.tool-card').forEach(btn => {
-                btn.onclick = () => openTool(btn.dataset.tool);
-            });
         }
 
-        async function openTool(id) {
+        function showHome() {
+            document.getElementById('workspaceView').classList.add('hidden');
+            document.getElementById('homeView').classList.remove('hidden');
+        }
+
+        function openTool(id) {
             const tool = TOOLS.find(t => t.id === id);
             if (!tool) return;
             document.getElementById('homeView').classList.add('hidden');
@@ -123,34 +264,450 @@
             document.getElementById('wsDesc').textContent = tool.description;
             document.getElementById('wsBadge').textContent = tool.categoryLabel;
             const c = document.getElementById('wsContainer');
-            c.innerHTML = '<p class="text-sm text-slate-400">Loading tool module...</p>';
-            try {
-                const mod = await tool.loader();
-                mod.initTool(c, core);
-            } catch (err) {
-                c.innerHTML = `<p class="text-sm text-rose-500">Failed to load: ${err.message}</p>`;
-            }
+            if (id === 'bg-remover') initBgRemover(c);
+            else if (id === 'word-to-pdf') initWordToPdf(c);
+            else if (id === 'image-compressor') initImageCompressor(c);
+            else if (id === 'qr-generator') initQrGenerator(c);
+            else if (id === 'json-formatter') initJsonFormatter(c);
+            else if (id === 'password-gen') initPasswordGen(c);
         }
 
-        function showHome() {
-            document.getElementById('workspaceView').classList.add('hidden');
-            document.getElementById('homeView').classList.remove('hidden');
-        }
+        /* 1. PRO BACKGROUND REMOVER (with Magic Wand Flood Fill + Brush + AI) */
+        function initBgRemover(container) {
+            container.innerHTML = `
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="space-y-4">
+                        <label class="block p-5 border-2 border-dashed border-slate-300 dark:border-zinc-700 rounded-xl text-center cursor-pointer">
+                            <input type="file" id="bgFile" accept="image/*" class="hidden">
+                            <p class="text-sm font-medium">Upload Image</p>
+                        </label>
+                        <div>
+                            <label class="text-xs font-medium">Mode</label>
+                            <select id="bgMode" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-sm">
+                                <option value="magic">Magic Wand (Connected BG)</option>
+                                <option value="click">Global Color Remove</option>
+                                <option value="erase">Erase Brush</option>
+                                <option value="restore">Restore Brush</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-xs font-medium">Tolerance / Brush: <span id="bgVal">35</span></label>
+                            <input type="range" id="bgRange" min="5" max="150" value="35" class="w-full mt-1">
+                        </div>
+                        <button type="button" id="bgAiBtn" class="w-full py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-semibold">AI Smart Cutout (CDN)</button>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" id="bgReset" class="py-2 rounded-xl border border-slate-300 dark:border-zinc-700 text-sm">Reset</button>
+                            <button type="button" id="bgDownload" class="py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold">Download PNG</button>
+                        </div>
+                        <p id="bgStatus" class="text-xs text-slate-500 break-words"></p>
+                    </div>
+                    <div class="lg:col-span-2 checkerboard rounded-xl border border-slate-200 dark:border-zinc-800 flex items-center justify-center min-h-[340px] p-4 overflow-auto">
+                        <canvas id="bgCanvas" class="max-w-full max-h-[480px] cursor-crosshair rounded"></canvas>
+                    </div>
+                </div>
+            `;
 
-        document.getElementById('homeBtn').onclick = showHome;
-        document.getElementById('backBtn').onclick = showHome;
-        document.getElementById('themeBtn').onclick = core.toggleTheme;
-        document.getElementById('globalSearch').oninput = renderGrid;
-        document.querySelectorAll('.cat-pill').forEach(b => {
-            b.onclick = () => {
-                currentCat = b.dataset.cat;
-                document.querySelectorAll('.cat-pill').forEach(x => x.className = 'cat-pill px-4 py-1.5 rounded-full text-sm font-medium bg-slate-100 dark:bg-zinc-900');
-                b.className = 'cat-pill px-4 py-1.5 rounded-full text-sm font-medium bg-slate-900 text-white dark:bg-white dark:text-zinc-900';
-                renderGrid();
+            const canvas = document.getElementById('bgCanvas');
+            const ctx = canvas.getContext('2d');
+            const origCanvas = document.createElement('canvas');
+            let currentFile = null;
+            let drawing = false;
+
+            document.getElementById('bgRange').oninput = (e) => {
+                document.getElementById('bgVal').textContent = e.target.value;
             };
-        });
 
-        renderGrid();
+            document.getElementById('bgFile').onchange = (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                currentFile = file;
+                const img = new Image();
+                img.onload = () => {
+                    canvas.width = origCanvas.width = img.width;
+                    canvas.height = origCanvas.height = img.height;
+                    ctx.drawImage(img, 0, 0);
+                    origCanvas.getContext('2d').drawImage(img, 0, 0);
+                    document.getElementById('bgStatus').textContent = 'Ready. Click connected background or use brushes.';
+                };
+                img.src = URL.createObjectURL(file);
+            };
+
+            function getPos(e) {
+                const r = canvas.getBoundingClientRect();
+                return {
+                    x: Math.floor((e.clientX - r.left) * (canvas.width / r.width)),
+                    y: Math.floor((e.clientY - r.top) * (canvas.height / r.height))
+                };
+            }
+
+            function floodRemove(startX, startY, tol) {
+                const w = canvas.width, h = canvas.height;
+                const imgData = ctx.getImageData(0, 0, w, h);
+                const d = imgData.data;
+                const visited = new Uint8Array(w * h);
+                const stack = [startY * w + startX];
+                const sIdx = (startY * w + startX) * 4;
+                const [r0, g0, b0] = [d[sIdx], d[sIdx + 1], d[sIdx + 2]];
+
+                while (stack.length) {
+                    const p = stack.pop();
+                    if (visited[p]) continue;
+                    visited[p] = 1;
+                    const i = p * 4;
+                    if (Math.hypot(d[i] - r0, d[i + 1] - g0, d[i + 2] - b0) <= tol) {
+                        d[i + 3] = 0;
+                        const x = p % w, y = (p - x) / w;
+                        if (x > 0) stack.push(p - 1);
+                        if (x < w - 1) stack.push(p + 1);
+                        if (y > 0) stack.push(p - w);
+                        if (y < h - 1) stack.push(p + w);
+                    }
+                }
+                ctx.putImageData(imgData, 0, 0);
+            }
+
+            canvas.onmousedown = (e) => {
+                if (!origCanvas.width) return;
+                const mode = document.getElementById('bgMode').value;
+                const val = parseInt(document.getElementById('bgRange').value, 10);
+                const { x, y } = getPos(e);
+
+                if (mode === 'magic') {
+                    floodRemove(x, y, val);
+                    showToast('Connected background removed');
+                } else if (mode === 'click') {
+                    const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                    const d = imgData.data;
+                    const idx = (y * canvas.width + x) * 4;
+                    const [r0, g0, b0] = [d[idx], d[idx + 1], d[idx + 2]];
+                    for (let i = 0; i < d.length; i += 4) {
+                        if (Math.hypot(d[i] - r0, d[i + 1] - g0, d[i + 2] - b0) <= val) d[i + 3] = 0;
+                    }
+                    ctx.putImageData(imgData, 0, 0);
+                    showToast('Color removed');
+                } else {
+                    drawing = true;
+                    paint(e);
+                }
+            };
+
+            canvas.onmousemove = (e) => { if (drawing) paint(e); };
+            window.addEventListener('mouseup', () => { drawing = false; });
+
+            function paint(e) {
+                const mode = document.getElementById('bgMode').value;
+                const radius = Math.max(4, parseInt(document.getElementById('bgRange').value, 10) / 2);
+                const { x, y } = getPos(e);
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(x, y, radius, 0, Math.PI * 2);
+                if (mode === 'erase') {
+                    ctx.globalCompositeOperation = 'destination-out';
+                    ctx.fillStyle = 'rgba(0,0,0,1)';
+                    ctx.fill();
+                } else {
+                    ctx.clip();
+                    ctx.drawImage(origCanvas, 0, 0);
+                }
+                ctx.restore();
+            }
+
+            document.getElementById('bgAiBtn').onclick = async () => {
+                if (!currentFile) return showToast('Upload an image first');
+                const st = document.getElementById('bgStatus');
+                st.textContent = 'Loading AI model...';
+                try {
+                    const mod = await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.4.5/+esm');
+                    const blob = await mod.removeBackground(currentFile);
+                    const img = new Image();
+                    img.onload = () => {
+                        canvas.width = img.width;
+                        canvas.height = img.height;
+                        ctx.clearRect(0, 0, canvas.width, canvas.height);
+                        ctx.drawImage(img, 0, 0);
+                        st.textContent = 'AI cutout complete.';
+                        showToast('AI background removed');
+                    };
+                    img.src = URL.createObjectURL(blob);
+                } catch (err) {
+                    const reason = err && err.message ? err.message : 'Network/CDN error';
+                    st.textContent = `AI failed (${reason}). Use Magic Wand or Brush.`;
+                    showToast('AI cutout unavailable in this browser');
+                }
+            };
+
+            document.getElementById('bgReset').onclick = () => {
+                if (origCanvas.width) {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    ctx.drawImage(origCanvas, 0, 0);
+                }
+            };
+
+            document.getElementById('bgDownload').onclick = () => {
+                if (!origCanvas.width) return showToast('Upload an image first');
+                canvas.toBlob((blob) => blob && triggerDownload(blob, 'cutout.png', 'bgStatus'), 'image/png');
+            };
+        }
+
+        /* 2. RICH WORD / TEXT TO PDF */
+        function initWordToPdf(container) {
+            container.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex flex-wrap gap-3 items-center">
+                        <label class="px-4 py-2 rounded-xl border border-slate-300 dark:border-zinc-700 text-sm font-medium cursor-pointer">
+                            <input type="file" id="docInput" accept=".docx,.txt,.html" class="hidden">Upload .docx / .txt
+                        </label>
+                        <select id="docDir" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-sm">
+                            <option value="ltr">LTR (English)</option>
+                            <option value="rtl">RTL (العربية)</option>
+                        </select>
+                        <input type="text" id="docName" placeholder="Filename" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-sm flex-1 min-w-[160px]">
+                        <button type="button" id="printPdfBtn" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold">Print / Save Rich PDF</button>
+                        <button type="button" id="jsPdfBtn" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-zinc-700 text-sm font-semibold">Quick Text PDF</button>
+                    </div>
+                    <div id="docPreview" contenteditable="true" dir="ltr" class="min-h-[280px] p-5 rounded-xl bg-white text-slate-900 border border-slate-200 overflow-auto leading-relaxed">Paste or upload a .docx document here. Rich formatting is preserved for Print-to-PDF.</div>
+                </div>
+            `;
+            const prev = document.getElementById('docPreview');
+            document.getElementById('docDir').onchange = (e) => { prev.dir = e.target.value; };
+            document.getElementById('docInput').onchange = async (e) => {
+                const f = e.target.files[0];
+                if (!f) return;
+                if (f.name.endsWith('.docx')) {
+                    const res = await mammoth.convertToHtml({ arrayBuffer: await f.arrayBuffer() });
+                    prev.innerHTML = res.value || '<p>Empty document</p>';
+                } else {
+                    prev.textContent = await f.text();
+                }
+                showToast('Document loaded');
+            };
+            document.getElementById('printPdfBtn').onclick = () => {
+                const w = window.open('', '_blank');
+                w.document.write(`<html dir="${prev.dir}"><head><title>${document.getElementById('docName').value || 'document'}</title><style>body{font-family:Cairo,Inter,sans-serif;padding:32px;line-height:1.7;}</style></head><body>${prev.innerHTML}</body></html>`);
+                w.document.close();
+                w.focus();
+                w.print();
+            };
+            document.getElementById('jsPdfBtn').onclick = () => {
+                const text = prev.innerText.trim();
+                if (!text) return showToast('Add content first');
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+                const lines = doc.splitTextToSize(text, 180);
+                let y = 20;
+                lines.forEach(line => { if (y > 275) { doc.addPage(); y = 20; } doc.text(line, 15, y); y += 7; });
+                doc.save((document.getElementById('docName').value.trim() || 'document') + '.pdf');
+                showToast('Text PDF downloaded');
+            };
+        }
+
+        /* 3. PRO IMAGE COMPRESSOR WITH BEFORE/AFTER SLIDER */
+        function initImageCompressor(container) {
+            container.innerHTML = `
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="space-y-4">
+                        <label class="block p-5 border-2 border-dashed border-slate-300 dark:border-zinc-700 rounded-xl text-center cursor-pointer">
+                            <input type="file" id="compFile" accept="image/*" class="hidden">
+                            <p class="text-sm font-medium">Upload Image</p>
+                        </label>
+                        <select id="compFmt" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-sm">
+                            <option value="image/jpeg">JPEG (.jpg)</option>
+                            <option value="image/webp">WebP (.webp)</option>
+                            <option value="image/png">PNG (.png)</option>
+                        </select>
+                        <div>
+                            <label class="text-xs font-medium">Quality: <span id="compQVal">80</span>%</label>
+                            <input type="range" id="compQ" min="10" max="100" value="80" class="w-full mt-1">
+                        </div>
+                        <div>
+                            <label class="text-xs font-medium">Compare Slider: <span id="compSplitVal">50</span>%</label>
+                            <input type="range" id="compSplit" min="0" max="100" value="50" class="w-full mt-1">
+                        </div>
+                        <button type="button" id="compDl" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold">Download Compressed</button>
+                        <p id="compStats" class="text-xs text-slate-500"></p>
+                        <p id="compStatus" class="text-xs text-slate-500"></p>
+                    </div>
+                    <div class="lg:col-span-2 checkerboard rounded-xl border border-slate-200 dark:border-zinc-800 flex items-center justify-center min-h-[320px] p-4">
+                        <canvas id="compCanvas" class="max-w-full max-h-[460px] rounded"></canvas>
+                    </div>
+                </div>
+            `;
+            let img = null, origBytes = 0, lastBlob = null, compUrl = '';
+            const canvas = document.getElementById('compCanvas');
+            const ctx = canvas.getContext('2d');
+
+            function drawCompare() {
+                if (!img || !compUrl) return;
+                const cImg = new Image();
+                cImg.onload = () => {
+                    const split = parseInt(document.getElementById('compSplit').value, 10) / 100;
+                    document.getElementById('compSplitVal').textContent = Math.round(split * 100);
+                    canvas.width = img.width; canvas.height = img.height;
+                    ctx.drawImage(cImg, 0, 0, canvas.width, canvas.height);
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.rect(0, 0, canvas.width * split, canvas.height);
+                    ctx.clip();
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    ctx.restore();
+                    ctx.strokeStyle = '#6366f1'; ctx.lineWidth = 3;
+                    ctx.beginPath(); ctx.moveTo(canvas.width * split, 0); ctx.lineTo(canvas.width * split, canvas.height); ctx.stroke();
+                };
+                cImg.src = compUrl;
+            }
+
+            function process() {
+                if (!img) return;
+                const fmt = document.getElementById('compFmt').value;
+                const q = parseInt(document.getElementById('compQ').value, 10) / 100;
+                document.getElementById('compQVal').textContent = Math.round(q * 100);
+                const off = document.createElement('canvas');
+                off.width = img.width; off.height = img.height;
+                off.getContext('2d').drawImage(img, 0, 0);
+                off.toBlob((blob) => {
+                    if (!blob) return;
+                    lastBlob = blob;
+                    if (compUrl) URL.revokeObjectURL(compUrl);
+                    compUrl = URL.createObjectURL(blob);
+                    const saved = origBytes ? (((origBytes - blob.size) / origBytes) * 100).toFixed(1) : 0;
+                    document.getElementById('compStats').textContent = `Original: ${formatBytes(origBytes)} → Output: ${formatBytes(blob.size)} (${saved}% saved)`;
+                    drawCompare();
+                }, fmt, fmt === 'image/png' ? undefined : q);
+            }
+
+            document.getElementById('compFile').onchange = (e) => {
+                const f = e.target.files[0];
+                if (!f) return;
+                origBytes = f.size;
+                const im = new Image();
+                im.onload = () => { img = im; process(); };
+                im.src = URL.createObjectURL(f);
+            };
+            document.getElementById('compFmt').onchange = process;
+            document.getElementById('compQ').oninput = process;
+            document.getElementById('compSplit').oninput = drawCompare;
+            document.getElementById('compDl').onclick = () => {
+                if (!lastBlob) return showToast('Upload an image first');
+                const ext = lastBlob.type.includes('png') ? 'png' : lastBlob.type.includes('webp') ? 'webp' : 'jpg';
+                triggerDownload(lastBlob, `compressed.${ext}`, 'compStatus');
+            };
+        }
+
+        /* 4. PRO QR GENERATOR */
+        function initQrGenerator(container) {
+            container.innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+                    <div class="space-y-4">
+                        <input type="text" id="qrText" value="https://lamri1.github.io/toolbox-free/" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-zinc-800 text-sm">
+                        <div class="flex gap-4 items-center">
+                            <input type="color" id="qrFg" value="#000000" class="w-12 h-9 rounded">
+                            <input type="color" id="qrBg" value="#ffffff" class="w-12 h-9 rounded">
+                            <select id="qrEc" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-sm">
+                                <option value="M">ECC: M</option><option value="L">L</option><option value="Q">Q</option><option value="H">H</option>
+                            </select>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" id="qrPng" class="px-4 py-2.5 rounded-xl bg-brand-600 text-white text-sm font-semibold">Download PNG</button>
+                            <button type="button" id="qrSvg" class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-zinc-700 text-sm font-semibold">Download SVG</button>
+                        </div>
+                        <p id="qrStatus" class="text-xs text-slate-500"></p>
+                    </div>
+                    <div id="qrBox" class="p-4 bg-white rounded-xl border w-fit mx-auto"></div>
+                </div>
+            `;
+            const levelMap = { L: QRCode.CorrectLevel.L, M: QRCode.CorrectLevel.M, Q: QRCode.CorrectLevel.Q, H: QRCode.CorrectLevel.H };
+            function build() {
+                const box = document.getElementById('qrBox');
+                box.innerHTML = '';
+                new QRCode(box, {
+                    text: document.getElementById('qrText').value || 'https://lamri1.github.io/toolbox-free/',
+                    width: 220, height: 220,
+                    colorDark: document.getElementById('qrFg').value,
+                    colorLight: document.getElementById('qrBg').value,
+                    correctLevel: levelMap[document.getElementById('qrEc').value]
+                });
+            }
+            ['qrText', 'qrFg', 'qrBg', 'qrEc'].forEach(id => document.getElementById(id).oninput = build);
+            document.getElementById('qrPng').onclick = () => {
+                const c = document.querySelector('#qrBox canvas');
+                if (c) c.toBlob(b => b && triggerDownload(b, 'qrcode.png', 'qrStatus'), 'image/png');
+            };
+            document.getElementById('qrSvg').onclick = () => {
+                const c = document.querySelector('#qrBox canvas');
+                if (!c) return;
+                const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${c.width}" height="${c.height}"><image href="${c.toDataURL('image/png')}" width="${c.width}" height="${c.height}"/></svg>`;
+                triggerDownload(new Blob([svg], { type: 'image/svg+xml' }), 'qrcode.svg', 'qrStatus');
+            };
+            build();
+        }
+
+        /* 5. PRO JSON FORMATTER */
+        function initJsonFormatter(container) {
+            container.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex flex-wrap gap-2">
+                        <label class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-zinc-700 text-sm cursor-pointer">
+                            <input type="file" id="jsonFile" accept=".json,.txt" class="hidden">Upload .json
+                        </label>
+                        <button type="button" id="jFmt" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-sm font-semibold">Beautify</button>
+                        <button type="button" id="jMin" class="px-4 py-2 rounded-xl bg-slate-700 text-white text-sm font-semibold">Minify</button>
+                        <button type="button" id="jDl" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-zinc-700 text-sm">Download .json</button>
+                    </div>
+                    <textarea id="jsonArea" rows="11" class="w-full p-4 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 font-mono text-sm" placeholder='{"tool":"ToolBox Free"}'></textarea>
+                    <p id="jsonStatus" class="text-xs font-medium"></p>
+                </div>
+            `;
+            const area = document.getElementById('jsonArea'), st = document.getElementById('jsonStatus');
+            document.getElementById('jsonFile').onchange = async (e) => { if (e.target.files[0]) area.value = await e.target.files[0].text(); };
+            const run = (sp) => {
+                try { area.value = JSON.stringify(JSON.parse(area.value), null, sp); st.textContent = 'Valid JSON'; st.className = 'text-xs text-emerald-500'; }
+                catch (err) { st.textContent = 'Invalid: ' + err.message; st.className = 'text-xs text-rose-500'; }
+            };
+            document.getElementById('jFmt').onclick = () => run(2);
+            document.getElementById('jMin').onclick = () => run(0);
+            document.getElementById('jDl').onclick = () => area.value.trim() && triggerDownload(new Blob([area.value], { type: 'application/json' }), 'formatted.json', 'jsonStatus');
+        }
+
+        /* 6. PRO PASSWORD GENERATOR */
+        function initPasswordGen(container) {
+            container.innerHTML = `
+                <div class="max-w-xl space-y-4">
+                    <div class="flex gap-2">
+                        <input type="text" id="pwOut" readonly class="flex-1 px-4 py-3 rounded-xl bg-slate-100 dark:bg-zinc-950 font-mono text-sm">
+                        <button type="button" id="pwCopy" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-zinc-900 text-sm font-semibold">Copy</button>
+                    </div>
+                    <p id="pwEntropy" class="text-xs font-medium text-emerald-500"></p>
+                    <input type="range" id="pwLen" min="8" max="64" value="20" class="w-full">
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" id="pwGen" class="px-4 py-2.5 rounded-xl bg-brand-600 text-white text-sm font-semibold">Regenerate</button>
+                        <button type="button" id="pwBulk" class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-zinc-700 text-sm font-semibold">Download 10 Passwords (.txt)</button>
+                    </div>
+                    <p id="pwStatus" class="text-xs text-slate-500"></p>
+                </div>
+            `;
+            const pool = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()-_=+';
+            const make = (len) => {
+                const arr = new Uint32Array(len);
+                crypto.getRandomValues(arr);
+                return Array.from(arr, n => pool[n % pool.length]).join('');
+            };
+            const gen = () => {
+                const len = parseInt(document.getElementById('pwLen').value, 10);
+                document.getElementById('pwOut').value = make(len);
+                document.getElementById('pwEntropy').textContent = `Length: ${len} chars • Approx. Entropy: ${(len * Math.log2(pool.length)).toFixed(1)} bits`;
+            };
+            document.getElementById('pwLen').oninput = gen;
+            document.getElementById('pwGen').onclick = gen;
+            document.getElementById('pwCopy').onclick = () => { navigator.clipboard?.writeText(document.getElementById('pwOut').value); showToast('Copied'); };
+            document.getElementById('pwBulk').onclick = () => {
+                const len = parseInt(document.getElementById('pwLen').value, 10);
+                const list = Array.from({ length: 10 }, () => make(len)).join('\n');
+                triggerDownload(new Blob([list], { type: 'text/plain' }), 'passwords.txt', 'pwStatus');
+            };
+            gen();
+        }
+
+        filterTools();
     </script>
 </body>
 </html>
