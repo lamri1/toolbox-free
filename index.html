@@ -226,7 +226,7 @@
             <svg class="w-4 h-4 text-emerald-400 dark:text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
             </svg>
-            <span id="toastMsg">Copied to clipboard</span>
+            <span id="toastMsg">Ready</span>
         </div>
     </div>
 
@@ -282,7 +282,7 @@
                 title: 'Image Background Remover',
                 category: 'image',
                 categoryLabel: 'Image Tools',
-                description: 'Click any color to remove solid backgrounds with adjustable tolerance and export as a transparent PNG.',
+                description: 'Click any color to remove solid backgrounds with adjustable tolerance and download as a transparent PNG.',
                 icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>`
             },
             {
@@ -290,7 +290,7 @@
                 title: 'Word / Text to PDF Converter',
                 category: 'docs',
                 categoryLabel: 'PDF & Docs',
-                description: 'Paste text or upload .txt, .html, or .docx files, customize styling, and download a clean PDF instantly.',
+                description: 'Paste text or upload .txt, .html, or .docx files, and download a multi-page PDF instantly.',
                 icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>`
             },
             {
@@ -298,7 +298,7 @@
                 title: 'Image Compressor & Resizer',
                 category: 'image',
                 categoryLabel: 'Image Tools',
-                description: 'Reduce image file sizes in real time with quality and max-width controls. Export as JPEG, WebP, or PNG.',
+                description: 'Reduce image file sizes with quality and max-width controls. Download as JPEG, WebP, or PNG.',
                 icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>`
             },
             {
@@ -306,7 +306,7 @@
                 title: 'QR Code Generator',
                 category: 'dev',
                 categoryLabel: 'Text & Dev Tools',
-                description: 'Generate custom QR codes for URLs or text with foreground/background color pickers and PNG download.',
+                description: 'Generate custom QR codes for URLs or text with color pickers and one-click PNG download.',
                 icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/></svg>`
             },
             {
@@ -322,7 +322,7 @@
                 title: 'Password Generator',
                 category: 'dev',
                 categoryLabel: 'Text & Dev Tools',
-                description: 'Create cryptographically strong passwords with custom length, character rules, and a strength meter.',
+                description: 'Create cryptographically strong passwords with custom length and character rules.',
                 icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>`
             }
         ];
@@ -330,7 +330,7 @@
         let currentCategory = 'all';
 
         /* ==========================================================================
-           THEME, TOAST, CLIPBOARD HELPERS
+           THEME, TOAST, CLIPBOARD & UNIFIED DOWNLOAD HELPER
            ========================================================================== */
         function toggleTheme() {
             const html = document.documentElement;
@@ -355,7 +355,33 @@
             clearTimeout(toastTimer);
             toastTimer = setTimeout(() => {
                 toast.classList.add('opacity-0', 'translate-y-4');
-            }, 2200);
+            }, 2400);
+        }
+
+        function triggerDownload(blobOrUrl, filename, statusElId) {
+            const statusEl = statusElId ? document.getElementById(statusElId) : null;
+            if (statusEl) {
+                statusEl.textContent = `Downloading ${filename}...`;
+                statusEl.className = 'text-xs font-medium text-brand-500';
+            }
+
+            const url = blobOrUrl instanceof Blob ? URL.createObjectURL(blobOrUrl) : blobOrUrl;
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+
+            if (blobOrUrl instanceof Blob) {
+                setTimeout(() => URL.revokeObjectURL(url), 1500);
+            }
+
+            showToast(`Downloaded ${filename}`);
+            if (statusEl) {
+                statusEl.textContent = `Ready: ${filename} downloaded.`;
+                statusEl.className = 'text-xs font-medium text-emerald-500';
+            }
         }
 
         function copyText(text) {
@@ -475,7 +501,7 @@
         }
 
         /* ==========================================================================
-           TOOL 1: IMAGE BACKGROUND REMOVER
+           TOOL 1: IMAGE BACKGROUND REMOVER (With Blob Download)
            ========================================================================== */
         function initBgRemover(container) {
             container.innerHTML = `
@@ -490,8 +516,9 @@
                             <label class="text-xs font-medium text-slate-600 dark:text-zinc-400">Tolerance: <span id="bgTolVal">35</span></label>
                             <input type="range" id="bgTolerance" min="0" max="150" value="35" class="w-full mt-1">
                         </div>
-                        <button type="button" id="bgResetBtn" class="w-full py-2.5 rounded-xl border border-slate-300 dark:border-zinc-700 text-sm font-medium">Reset Image</button>
-                        <button type="button" id="bgDownloadBtn" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold">Download Transparent PNG</button>
+                        <button type="button" id="bgResetBtn" class="w-full py-2.5 rounded-xl border border-slate-300 dark:border-zinc-700 text-sm font-medium hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors">Reset Image</button>
+                        <button type="button" id="bgDownloadBtn" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-60 text-white text-sm font-semibold transition-colors">Download Transparent PNG</button>
+                        <p id="bgStatus" class="text-xs text-slate-500 dark:text-zinc-400"></p>
                         <p class="text-xs text-slate-500 dark:text-zinc-400">Tip: Click directly on any background color inside the preview to remove it.</p>
                     </div>
                     <div class="lg:col-span-2 checkerboard rounded-xl border border-slate-200 dark:border-zinc-800 flex items-center justify-center min-h-[300px] p-4 overflow-auto">
@@ -517,6 +544,8 @@
                     canvas.height = img.height;
                     ctx.drawImage(img, 0, 0);
                     originalData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                    document.getElementById('bgStatus').textContent = 'Image loaded. Click a background color to remove it.';
+                    document.getElementById('bgStatus').className = 'text-xs text-slate-500 dark:text-zinc-400';
                 };
                 img.src = URL.createObjectURL(file);
             };
@@ -546,15 +575,18 @@
 
             document.getElementById('bgDownloadBtn').onclick = () => {
                 if (!originalData) return showToast('Upload an image first');
-                const a = document.createElement('a');
-                a.download = 'transparent-image.png';
-                a.href = canvas.toDataURL('image/png');
-                a.click();
+                const btn = document.getElementById('bgDownloadBtn');
+                btn.disabled = true;
+                canvas.toBlob((blob) => {
+                    btn.disabled = false;
+                    if (!blob) return showToast('Export failed');
+                    triggerDownload(blob, 'transparent-image.png', 'bgStatus');
+                }, 'image/png');
             };
         }
 
         /* ==========================================================================
-           TOOL 2: WORD / TEXT TO PDF CONVERTER
+           TOOL 2: WORD / TEXT TO PDF CONVERTER (Multi-Page Download)
            ========================================================================== */
         function initWordToPdf(container) {
             container.innerHTML = `
@@ -568,6 +600,7 @@
                         <button type="button" id="exportPdfBtn" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold">Download PDF</button>
                     </div>
                     <textarea id="pdfTextArea" rows="12" placeholder="Paste your text here or upload a .docx / .txt file..." class="w-full p-4 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40"></textarea>
+                    <p id="pdfStatus" class="text-xs text-slate-500 dark:text-zinc-400"></p>
                 </div>
             `;
 
@@ -591,15 +624,30 @@
                 const { jsPDF } = window.jspdf;
                 const doc = new jsPDF();
                 const lines = doc.splitTextToSize(text, 180);
-                doc.text(lines, 15, 20);
+                const lineHeight = 7;
+                const pageHeight = doc.internal.pageSize.getHeight() - 20;
+                let y = 20;
+
+                lines.forEach((line) => {
+                    if (y > pageHeight) {
+                        doc.addPage();
+                        y = 20;
+                    }
+                    doc.text(line, 15, y);
+                    y += lineHeight;
+                });
+
                 const name = (document.getElementById('pdfTitle').value.trim() || 'document') + '.pdf';
                 doc.save(name);
-                showToast('PDF downloaded');
+                showToast(`Downloaded ${name}`);
+                const st = document.getElementById('pdfStatus');
+                st.textContent = `Ready: ${name} downloaded.`;
+                st.className = 'text-xs font-medium text-emerald-500';
             };
         }
 
         /* ==========================================================================
-           TOOL 3: IMAGE COMPRESSOR & RESIZER
+           TOOL 3: IMAGE COMPRESSOR & RESIZER (Format Picker & Download)
            ========================================================================== */
         function initImageCompressor(container) {
             container.innerHTML = `
@@ -608,7 +656,16 @@
                         <label class="block w-full p-5 border-2 border-dashed border-slate-300 dark:border-zinc-700 rounded-xl text-center cursor-pointer hover:border-brand-500 bg-slate-50 dark:bg-zinc-950/50">
                             <input type="file" id="compFileInput" accept="image/*" class="hidden">
                             <p class="text-sm font-medium">Upload Image</p>
+                            <p class="text-xs text-slate-500 dark:text-zinc-500 mt-1">PNG, JPG, WebP</p>
                         </label>
+                        <div>
+                            <label class="text-xs font-medium text-slate-600 dark:text-zinc-400">Output Format</label>
+                            <select id="compFormat" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm">
+                                <option value="image/jpeg">JPEG (.jpg)</option>
+                                <option value="image/webp">WebP (.webp)</option>
+                                <option value="image/png">PNG (.png)</option>
+                            </select>
+                        </div>
                         <div>
                             <label class="text-xs font-medium text-slate-600 dark:text-zinc-400">Quality: <span id="compQualVal">80</span>%</label>
                             <input type="range" id="compQuality" min="10" max="100" value="80" class="w-full mt-1">
@@ -619,6 +676,7 @@
                         </div>
                         <button type="button" id="compDownloadBtn" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold">Download Compressed</button>
                         <p id="compStats" class="text-xs text-slate-500 dark:text-zinc-400"></p>
+                        <p id="compDlStatus" class="text-xs text-slate-500 dark:text-zinc-400"></p>
                     </div>
                     <div class="lg:col-span-2 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950 flex items-center justify-center min-h-[280px] p-4">
                         <img id="compPreview" class="max-w-full max-h-[420px] rounded hidden" alt="Compressed preview">
@@ -634,6 +692,7 @@
             function render() {
                 if (!loadedImg) return;
                 const q = parseInt(document.getElementById('compQuality').value, 10) / 100;
+                const fmt = document.getElementById('compFormat').value;
                 document.getElementById('compQualVal').textContent = Math.round(q * 100);
                 const maxW = parseInt(document.getElementById('compMaxWidth').value, 10) || loadedImg.width;
                 const scale = Math.min(1, maxW / loadedImg.width);
@@ -641,7 +700,8 @@
                 canvas.width = Math.round(loadedImg.width * scale);
                 canvas.height = Math.round(loadedImg.height * scale);
                 canvas.getContext('2d').drawImage(loadedImg, 0, 0, canvas.width, canvas.height);
-                lastDataUrl = canvas.toDataURL('image/jpeg', q);
+
+                lastDataUrl = fmt === 'image/png' ? canvas.toDataURL('image/png') : canvas.toDataURL(fmt, q);
                 const prev = document.getElementById('compPreview');
                 prev.src = lastDataUrl;
                 prev.classList.remove('hidden');
@@ -658,19 +718,19 @@
                 img.onload = () => { loadedImg = img; render(); };
                 img.src = URL.createObjectURL(file);
             };
+            document.getElementById('compFormat').onchange = render;
             document.getElementById('compQuality').oninput = render;
             document.getElementById('compMaxWidth').oninput = render;
             document.getElementById('compDownloadBtn').onclick = () => {
                 if (!lastDataUrl) return showToast('Upload an image first');
-                const a = document.createElement('a');
-                a.download = 'compressed-image.jpg';
-                a.href = lastDataUrl;
-                a.click();
+                const fmt = document.getElementById('compFormat').value;
+                const ext = fmt === 'image/png' ? 'png' : fmt === 'image/webp' ? 'webp' : 'jpg';
+                triggerDownload(lastDataUrl, `compressed-image.${ext}`, 'compDlStatus');
             };
         }
 
         /* ==========================================================================
-           TOOL 4: QR CODE GENERATOR
+           TOOL 4: QR CODE GENERATOR (With PNG Download)
            ========================================================================== */
         function initQrGenerator(container) {
             container.innerHTML = `
@@ -678,7 +738,7 @@
                     <div class="space-y-4">
                         <div>
                             <label class="text-xs font-medium text-slate-600 dark:text-zinc-400">Text or URL</label>
-                            <input type="text" id="qrText" value="https://github.com" class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm">
+                            <input type="text" id="qrText" value="https://lamri1.github.io/toolbox-free/" class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm">
                         </div>
                         <div class="flex gap-4">
                             <div>
@@ -690,7 +750,11 @@
                                 <input type="color" id="qrBg" value="#ffffff" class="w-12 h-9 rounded cursor-pointer">
                             </div>
                         </div>
-                        <button type="button" id="qrGenBtn" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold">Generate QR Code</button>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" id="qrGenBtn" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold">Generate QR Code</button>
+                            <button type="button" id="qrDownloadBtn" class="px-5 py-2.5 rounded-xl border border-slate-300 dark:border-zinc-700 hover:border-brand-500 text-sm font-semibold">Download PNG</button>
+                        </div>
+                        <p id="qrStatus" class="text-xs text-slate-500 dark:text-zinc-400"></p>
                     </div>
                     <div class="flex flex-col items-center gap-4">
                         <div id="qrBox" class="p-4 bg-white rounded-xl border border-slate-200"></div>
@@ -702,15 +766,28 @@
                 const box = document.getElementById('qrBox');
                 box.innerHTML = '';
                 new QRCode(box, {
-                    text: document.getElementById('qrText').value || 'https://github.com',
-                    width: 200,
-                    height: 200,
+                    text: document.getElementById('qrText').value || 'https://lamri1.github.io/toolbox-free/',
+                    width: 220,
+                    height: 220,
                     colorDark: document.getElementById('qrFg').value,
                     colorLight: document.getElementById('qrBg').value
                 });
             }
 
             document.getElementById('qrGenBtn').onclick = generate;
+            document.getElementById('qrDownloadBtn').onclick = () => {
+                const canvas = document.querySelector('#qrBox canvas');
+                const img = document.querySelector('#qrBox img');
+                if (canvas) {
+                    canvas.toBlob((blob) => {
+                        if (blob) triggerDownload(blob, 'qrcode.png', 'qrStatus');
+                    }, 'image/png');
+                } else if (img && img.src) {
+                    triggerDownload(img.src, 'qrcode.png', 'qrStatus');
+                } else {
+                    showToast('Generate a QR code first');
+                }
+            };
             generate();
         }
 
@@ -725,6 +802,7 @@
                         <button type="button" id="jsonFormatBtn" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold">Beautify</button>
                         <button type="button" id="jsonMinifyBtn" class="px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-800 text-white text-sm font-semibold">Minify</button>
                         <button type="button" id="jsonCopyBtn" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-zinc-700 text-sm font-medium">Copy</button>
+                        <button type="button" id="jsonDownloadBtn" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-zinc-700 hover:border-brand-500 text-sm font-medium">Download .json</button>
                     </div>
                     <p id="jsonStatus" class="text-xs font-medium"></p>
                 </div>
@@ -748,6 +826,11 @@
             document.getElementById('jsonFormatBtn').onclick = () => process(2);
             document.getElementById('jsonMinifyBtn').onclick = () => process(0);
             document.getElementById('jsonCopyBtn').onclick = () => copyText(input.value);
+            document.getElementById('jsonDownloadBtn').onclick = () => {
+                if (!input.value.trim()) return showToast('Enter JSON data first');
+                const blob = new Blob([input.value], { type: 'application/json' });
+                triggerDownload(blob, 'formatted.json', 'jsonStatus');
+            };
         }
 
         /* ==========================================================================
