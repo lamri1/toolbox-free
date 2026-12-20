@@ -2,8 +2,18 @@ export function initTool(container, core) {
     const { showToast } = core;
     container.innerHTML = `
         <div class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 items-center">
+                <div class="flex items-center gap-3">
+                    <img src="./assets/word-preview.svg" alt="Word Icon" class="w-16 h-11 rounded-lg border border-slate-200 bg-white">
+                    <span class="text-xs font-semibold text-slate-600">Supports .docx, .txt, and .html</span>
+                </div>
+                <div class="flex items-center justify-start sm:justify-end gap-3">
+                    <span class="text-xs font-semibold text-slate-600">Export to PDF</span>
+                    <img src="./assets/pdf-preview.svg" alt="PDF Icon" class="w-16 h-11 rounded-lg border border-slate-200 bg-white">
+                </div>
+            </div>
             <div class="flex flex-wrap gap-3 items-center">
-                <label class="px-4 py-2 rounded-xl border border-slate-300 dark:border-zinc-700 text-sm font-medium cursor-pointer">
+                <label class="px-4 py-2 rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm font-medium cursor-pointer">
                     <input type="file" id="docInput" accept=".docx,.txt,.html" class="hidden">Upload .docx / .txt
                 </label>
                 <select id="docDir" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-sm">

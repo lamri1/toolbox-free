@@ -4,10 +4,11 @@ export function toggleTheme() {
 }
 
 export function initTheme() {
-    if (localStorage.getItem('toolbox-theme') === 'light') {
-        document.documentElement.classList.remove('dark');
-    } else {
+    const saved = localStorage.getItem('toolbox-theme');
+    if (saved === 'dark') {
         document.documentElement.classList.add('dark');
+    } else {
+        document.documentElement.classList.remove('dark');
     }
 }
 
@@ -37,7 +38,7 @@ export function triggerDownload(blobOrUrl, filename, statusId) {
     showToast(`Downloaded ${filename}`);
     if (st) {
         st.textContent = `Downloaded: ${filename}`;
-        st.className = 'text-xs font-medium text-emerald-500';
+        st.className = 'text-xs font-medium text-emerald-600';
     }
 }
 
@@ -49,7 +50,6 @@ export function formatBytes(b) {
     return (b / Math.pow(k, i)).toFixed(2) + ' ' + s[i];
 }
 
-// عدّاد الزيارات المجاني عبر CounterAPI مع fallback محلي إذا حُجب من AdBlock أو غاب الإنترنت
 export async function initVisitorCounter(elementId) {
     const el = document.getElementById(elementId);
     if (!el) return;
@@ -62,9 +62,7 @@ export async function initVisitorCounter(elementId) {
             localStorage.setItem('toolbox-visits-cache', String(data.count));
             return;
         }
-    } catch (_) {
-        // Fallback: إبقاء عداد محلي في حال حُجبت الخدمة أو لم يتوفر اتصال
-    }
+    } catch (_) {}
     const cached = parseInt(localStorage.getItem('toolbox-visits-cache') || '0', 10) + 1;
     localStorage.setItem('toolbox-visits-cache', String(cached));
     el.textContent = `${cached.toLocaleString()} (local)`;
