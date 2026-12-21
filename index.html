@@ -1,265 +1,190 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ToolBox Free — Cards Utility Suite</title>
+    <title>ProDownloader — Windows Video Downloader</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
             darkMode: 'class',
             theme: {
                 extend: {
-                    fontFamily: { sans: ['Inter', 'Cairo', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
-                    colors: { brand: { 500: '#6366f1', 600: '#4f46e5' } }
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace']
+                    }
                 }
             }
         };
     </script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <style>
-        .checkerboard {
-            background-image: linear-gradient(45deg, #e2e8f0 25%, transparent 25%), linear-gradient(-45deg, #e2e8f0 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e2e8f0 75%), linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
-            background-size: 16px 16px; background-position: 0 0, 0 8px, 8px -8px, -8px 0px; background-color: #ffffff;
-        }
-        .dark .checkerboard {
-            background-image: linear-gradient(45deg, #1e293b 25%, transparent 25%), linear-gradient(-45deg, #1e293b 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #1e293b 75%), linear-gradient(-45deg, transparent 75%, #1e293b 75%);
-            background-color: #0f172a;
-        }
-    </style>
 </head>
+<body class="bg-slate-50 text-slate-900 dark:bg-zinc-950 dark:text-zinc-100 antialiased min-h-screen flex flex-col">
 
-<body class="bg-[#f4f7fb] text-slate-900 dark:bg-[#09090b] dark:text-slate-100 antialiased min-h-screen flex flex-col pb-16 sm:pb-0">
-<section dir="rtl" style="max-width:640px;margin:24px auto;background:#0f172a;color:#f8fafc;border:1px solid #1e293b;border-radius:14px;padding:22px;font-family:system-ui,sans-serif">
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-    <div>
-      <h3 style="margin:0 0 6px;font-size:1.2rem">ProDownloader — نسخة Windows</h3>
-      <p style="margin:0;color:#94a3b8;font-size:.95rem">
-        تطبيق سطح مكتب (64-bit) مع <code>yt-dlp</code> و<code>ffmpeg</code>
-      </p>
-    </div>
-    <span style="background:#1e293b;color:#38bdf8;padding:4px 10px;border-radius:999px;font-size:.82rem">
-      v1.0.0 • ~112 MB
-    </span>
-  </div>
-
-  <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
-    <a href="https://github.com/lamri1/toolbox-free/releases/latest/download/ProDownloader-win64.zip"
-       download
-       style="background:#3b82f6;color:#fff;padding:11px 20px;border-radius:9px;text-decoration:none;font-weight:600">
-      تحميل ProDownloader (ZIP)
-    </a>
-    <a href="https://github.com/lamri1/toolbox-free/releases"
-       target="_blank"
-       rel="noopener"
-       style="background:#1e293b;color:#e2e8f0;padding:11px 16px;border-radius:9px;text-decoration:none;font-weight:500">
-      سجل الإصدارات
-    </a>
-  </div>
-
-  <ul style="margin:16px 0 0;padding-right:18px;color:#cbd5e1;font-size:.88rem;line-height:1.8">
-    <li>فك ضغط الملف بالكامل قبل تشغيل <code>ProDownloader.exe</code>.</li>
-    <li>إذا ظهر تحذير Windows SmartScreen: اختر <strong>More info</strong> ثم <strong>Run anyway</strong>.</li>
-  </ul>
-</section>    <header class="sticky top-0 z-40 bg-white/95 dark:bg-[#09090b]/90 backdrop-blur border-b border-slate-200/70 dark:border-zinc-800">
-        <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
-            <button type="button" id="homeBtn" class="flex items-center gap-2.5 font-extrabold text-lg sm:text-xl tracking-tight">
-                <span>ToolBox Free</span>
-            </button>
-            <div class="flex items-center gap-2">
-                <input type="text" id="globalSearch" placeholder="Search tools..." class="hidden sm:block w-56 px-3.5 py-1.5 text-sm rounded-xl bg-slate-100 dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 focus:outline-none">
-                <button type="button" id="themeBtn" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 text-xs font-semibold">Theme</button>
+    <!-- Header -->
+    <header class="sticky top-0 z-30 bg-white/90 dark:bg-zinc-950/90 backdrop-blur border-b border-slate-200/80 dark:border-zinc-800">
+        <div class="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-extrabold text-sm shadow-sm">
+                    PD
+                </div>
+                <div>
+                    <span class="font-extrabold text-base sm:text-lg tracking-tight block leading-none">ProDownloader</span>
+                    <span class="text-[11px] text-slate-500 dark:text-zinc-400">Windows 64-bit Desktop App</span>
+                </div>
             </div>
+
+            <button type="button" id="themeBtn" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 hover:border-blue-500 transition">
+                🌙
+            </button>
         </div>
     </header>
 
-    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6">
-        <div id="homeView" class="space-y-7">
-            <div class="sm:hidden">
-                <input type="text" id="mobileSearch" placeholder="Search tools..." class="w-full px-4 py-2.5 text-sm rounded-2xl bg-white border border-slate-200/80 shadow-sm focus:outline-none">
-            </div>
+    <!-- Main -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-10 space-y-8">
 
-            <section>
-                <div class="flex items-center justify-between mb-3.5">
-                    <h2 class="text-sm font-bold text-slate-600 dark:text-zinc-400 tracking-wide">Create &amp; Convert</h2>
-                    <div class="hidden sm:flex gap-1.5" id="categoryPills">
-                        <button type="button" data-cat="all" class="cat-pill px-3 py-1 rounded-full text-xs font-bold bg-slate-900 text-white">All</button>
-                        <button type="button" data-cat="docs" class="cat-pill px-3 py-1 rounded-full text-xs font-semibold bg-white border border-slate-200">Docs &amp; PDF</button>
-                        <button type="button" data-cat="image" class="cat-pill px-3 py-1 rounded-full text-xs font-semibold bg-white border border-slate-200">Images</button>
-                        <button type="button" data-cat="dev" class="cat-pill px-3 py-1 rounded-full text-xs font-semibold bg-white border border-slate-200">Dev &amp; Text</button>
+        <!-- Hero Download Card -->
+        <section class="relative overflow-hidden rounded-3xl bg-slate-900 text-white border border-slate-800 p-6 sm:p-10 shadow-xl">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div class="space-y-2">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/15 border border-blue-400/30 text-blue-300 text-xs font-semibold">
+                        <span>Desktop Release • Windows 10/11</span>
                     </div>
+                    <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight">
+                        ProDownloader for Windows
+                    </h1>
+                    <p class="text-slate-300 text-sm sm:text-base max-w-2xl leading-relaxed">
+                        Portable desktop video downloader bundled with <code class="px-1.5 py-0.5 rounded bg-slate-800 text-sky-300 font-mono text-xs">yt-dlp</code> and <code class="px-1.5 py-0.5 rounded bg-slate-800 text-sky-300 font-mono text-xs">ffmpeg</code> for high-quality merged downloads.
+                    </p>
                 </div>
-                <div id="convertGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3.5 sm:gap-4"></div>
-            </section>
 
-            <section>
-                <h2 class="text-sm font-bold text-slate-600 dark:text-zinc-400 tracking-wide mb-3.5">Optimize &amp; Generate</h2>
-                <div id="toolsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3.5 sm:gap-4"></div>
-            </section>
-        </div>
-
-        <div id="workspaceView" class="hidden">
-            <div class="flex items-center justify-between mb-4">
-                <button type="button" id="backBtn" class="px-3.5 py-2 rounded-xl text-sm font-semibold bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-sm">← Home</button>
-                <span id="wsBadge" class="text-xs px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 font-bold"></span>
-            </div>
-            <div class="bg-white dark:bg-zinc-900 rounded-3xl border border-slate-200/80 dark:border-zinc-800 p-5 sm:p-7 shadow-sm">
-                <div class="flex items-center gap-3.5 mb-5">
-                    <div id="wsIcon" class="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0"></div>
-                    <div>
-                        <h1 id="wsTitle" class="text-xl sm:text-2xl font-extrabold"></h1>
-                        <p id="wsDesc" class="text-xs sm:text-sm text-slate-500"></p>
-                    </div>
+                <div class="shrink-0 self-start sm:self-center px-3.5 py-2 rounded-2xl bg-slate-800/90 border border-slate-700 text-center">
+                    <div class="text-xs text-slate-400">Latest</div>
+                    <div class="font-mono font-bold text-sky-400 text-sm">v1.0.0 • ~112 MB</div>
                 </div>
-                <div id="wsContainer"></div>
             </div>
-        </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+                <a href="https://github.com/lamri1/toolbox-free/releases/latest/download/ProDownloader-win64.zip"
+                   download
+                   class="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-blue-600/25 transition">
+                    <span>⬇</span>
+                    <span>Download ProDownloader (ZIP)</span>
+                </a>
+
+                <a href="https://github.com/lamri1/toolbox-free/releases"
+                   target="_blank"
+                   rel="noopener"
+                   class="inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold text-sm sm:text-base border border-slate-700 transition">
+                    <span>Release Notes</span>
+                </a>
+            </div>
+        </section>
+
+        <!-- Stats Row -->
+        <section class="grid sm:grid-cols-2 gap-4">
+            <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 p-5 flex items-center justify-between">
+                <div>
+                    <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">Total Downloads</div>
+                    <div id="totalDownloads" class="text-2xl font-extrabold font-mono text-blue-600 dark:text-blue-400 mt-1">Loading...</div>
+                </div>
+                <span class="text-2xl">📥</span>
+            </div>
+
+            <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 p-5 flex items-center justify-between">
+                <div>
+                    <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">v1.0.0 ZIP Downloads</div>
+                    <div id="latestDownloads" class="text-2xl font-extrabold font-mono text-emerald-600 dark:text-emerald-400 mt-1">Loading...</div>
+                </div>
+                <span class="text-2xl">📦</span>
+            </div>
+        </section>
+
+        <!-- Setup Steps & Notes -->
+        <section class="grid sm:grid-cols-2 gap-4">
+            <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 p-5 space-y-3">
+                <h2 class="font-bold text-base flex items-center gap-2">
+                    <span>📁</span>
+                    <span>How to Run</span>
+                </h2>
+                <ol class="space-y-2 text-sm text-slate-600 dark:text-zinc-300 list-decimal list-inside leading-relaxed">
+                    <li>Extract the entire <code class="font-mono text-xs bg-slate-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">ProDownloader-win64.zip</code> archive into its own folder.</li>
+                    <li>Keep <code class="font-mono text-xs bg-slate-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">yt-dlp.exe</code> and the <code class="font-mono text-xs bg-slate-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">ffmpeg</code> folder next to the executable.</li>
+                    <li>Double-click <code class="font-mono text-xs bg-slate-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">ProDownloader.exe</code>.</li>
+                </ol>
+            </div>
+
+            <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 p-5 space-y-3">
+                <h2 class="font-bold text-base flex items-center gap-2">
+                    <span>🛡️</span>
+                    <span>Important Notes</span>
+                </h2>
+                <ul class="space-y-2 text-sm text-slate-600 dark:text-zinc-300 list-disc list-inside leading-relaxed">
+                    <li>If Windows SmartScreen appears, click <strong>More info</strong> then <strong>Run anyway</strong>.</li>
+                    <li>If in-app updates fail due to SSL/network certificates, test direct downloads first.</li>
+                    <li>Choose a simple output folder such as <code class="font-mono text-xs bg-slate-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">D:\Downloads</code>.</li>
+                </ul>
+            </div>
+        </section>
     </main>
 
-    <footer class="mt-10 py-6 text-center text-xs text-slate-500 space-y-2">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 shadow-sm">
-            <span>👁 Visits:</span>
-            <strong id="visitCount" class="text-indigo-600 dark:text-indigo-400">Loading...</strong>
-        </div>
-        <p>© 2026 ToolBox Free • 100% Client-Side</p>
+    <footer class="py-6 text-center text-xs text-slate-500 dark:text-zinc-500 border-t border-slate-200/70 dark:border-zinc-900">
+        © 2026 ProDownloader • Official distribution via GitHub Releases
     </footer>
 
-    <nav class="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200/80 h-14 grid grid-cols-3 text-[11px] font-semibold text-slate-500">
-        <button type="button" id="navHome" class="flex flex-col items-center justify-center text-slate-900"><span>🏠</span><span>Home</span></button>
-        <button type="button" id="navDoc" class="flex flex-col items-center justify-center"><span>📄</span><span>Word→PDF</span></button>
-        <button type="button" id="navImg" class="flex flex-col items-center justify-center"><span>🖼️</span><span>BG Cut</span></button>
-    </nav>
+    <script>
+        const htmlEl = document.documentElement;
+        const themeBtn = document.getElementById('themeBtn');
 
-    <div id="toast" class="fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-200">
-        <div class="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-xl">
-            <span id="toastMsg">Ready</span>
-        </div>
-    </div>
-
-    <script type="module">
-        import * as core from './js/core.js';
-        core.initTheme();
-        core.initVisitorCounter('visitCount');
-
-        const badgeSvg = (backBg, backLabel, backColor, frontBg, frontLabel) => `
-            <svg viewBox="0 0 64 64" class="w-14 h-14 mx-auto mb-3" aria-hidden="true">
-                <rect x="6" y="6" width="52" height="52" rx="16" fill="${backBg}"/>
-                <rect x="14" y="12" width="28" height="32" rx="6" fill="#ffffff" opacity="0.92"/>
-                <text x="28" y="27" text-anchor="middle" fill="${backColor}" font-size="11" font-weight="800" font-family="Inter,sans-serif">${backLabel}</text>
-                <rect x="24" y="24" width="30" height="30" rx="8" fill="${frontBg}"/>
-                <text x="39" y="44" text-anchor="middle" fill="#ffffff" font-size="${frontLabel.length > 2 ? '11' : '18'}" font-weight="800" font-family="Inter,sans-serif">${frontLabel}</text>
-            </svg>
-        `;
-
-        const TOOLS = [
-            {
-                id: 'word-to-pdf', section: 'convert', cat: 'docs',
-                title: 'Word to PDF', lines: ['Word to', 'PDF'],
-                desc: 'Import .docx or .txt with LTR/RTL preview and export PDF.',
-                icon: badgeSvg('#ffedd5', 'W', '#ea580c', '#f97316', 'PDF'),
-                loader: () => import('./js/tools/word-to-pdf.js')
-            },
-            {
-                id: 'bg-remover', section: 'convert', cat: 'image',
-                title: 'BG Remover', lines: ['BG', 'Remover'],
-                desc: 'Magic Wand, global color remove, brushes, AI cutout & PNG.',
-                icon: badgeSvg('#fee2e2', 'IMG', '#e11d48', '#ef4444', 'CUT'),
-                loader: () => import('./js/tools/bg-remover.js')
-            },
-            {
-                id: 'image-compressor', section: 'convert', cat: 'image',
-                title: 'Image to WebP', lines: ['Image', 'Compress'],
-                desc: 'Real Blob byte metrics, compare slider & JPEG/WebP/PNG export.',
-                icon: badgeSvg('#fef3c7', 'JPG', '#d97706', '#f59e0b', 'WEB'),
-                loader: () => import('./js/tools/image-compressor.js')
-            },
-            {
-                id: 'qr-generator', section: 'tools', cat: 'dev',
-                title: 'QR Generator', lines: ['QR Code', 'Maker'],
-                desc: 'Custom colors, ECC levels, and PNG + SVG downloads.',
-                icon: badgeSvg('#ede9fe', 'URL', '#7c3aed', '#8b5cf6', 'QR'),
-                loader: () => import('./js/tools/qr-generator.js')
-            },
-            {
-                id: 'json-formatter', section: 'tools', cat: 'dev',
-                title: 'JSON Formatter', lines: ['JSON', 'Formatter'],
-                desc: 'Upload, beautify, minify, validate, and download .json.',
-                icon: badgeSvg('#dcfce7', '{ }', '#16a34a', '#10b981', 'JSN'),
-                loader: () => import('./js/tools/json-formatter.js')
-            },
-            {
-                id: 'password-gen', section: 'tools', cat: 'dev',
-                title: 'Password Gen', lines: ['Password', 'Generator'],
-                desc: 'Crypto-strong passwords, entropy meter & bulk .txt export.',
-                icon: badgeSvg('#dbeafe', 'KEY', '#2563eb', '#3b82f6', '***'),
-                loader: () => import('./js/tools/password-gen.js')
-            }
-        ];
-
-        let activeCat = 'all';
-
-        function cardHtml(t) {
-            return `
-                <button type="button" data-tool="${t.id}" class="tool-card group bg-white dark:bg-zinc-900 rounded-3xl border border-slate-200/70 dark:border-zinc-800 px-4 py-6 shadow-[0_6px_24px_rgba(15,23,42,0.04)] hover:shadow-[0_12px_30px_rgba(79,70,229,0.12)] hover:-translate-y-0.5 transition-all flex flex-col items-center text-center">
-                    ${t.icon}
-                    <span class="text-[15px] font-semibold leading-snug text-slate-800 dark:text-zinc-100">${t.lines[0]}<br>${t.lines[1]}</span>
-                </button>
-            `;
+        const savedTheme = localStorage.getItem('pd_theme');
+        if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            htmlEl.classList.add('dark');
+            themeBtn.textContent = '☀️';
         }
 
-        function renderGrids() {
-            const q = ((document.getElementById('globalSearch').value || document.getElementById('mobileSearch').value) || '').toLowerCase().trim();
-            const match = (t) => (activeCat === 'all' || t.cat === activeCat) && (!q || `${t.title} ${t.desc}`.toLowerCase().includes(q));
-            const conv = TOOLS.filter(t => t.section === 'convert' && match(t));
-            const util = TOOLS.filter(t => t.section === 'tools' && match(t));
-            document.getElementById('convertGrid').innerHTML = conv.map(cardHtml).join('');
-            document.getElementById('toolsGrid').innerHTML = util.map(cardHtml).join('');
-            document.querySelectorAll('.tool-card').forEach(btn => { btn.onclick = () => openTool(btn.dataset.tool); });
-        }
-
-        async function openTool(id) {
-            const tool = TOOLS.find(t => t.id === id);
-            if (!tool) return;
-            document.getElementById('homeView').classList.add('hidden');
-            document.getElementById('workspaceView').classList.remove('hidden');
-            document.getElementById('wsTitle').textContent = tool.title;
-            document.getElementById('wsDesc').textContent = tool.desc;
-            document.getElementById('wsBadge').textContent = tool.cat.toUpperCase();
-            document.getElementById('wsIcon').innerHTML = tool.icon.replace('w-14 h-14 mx-auto mb-3', 'w-12 h-12');
-            const c = document.getElementById('wsContainer');
-            c.innerHTML = '<p class="text-sm text-slate-400">Loading tool module...</p>';
-            const mod = await tool.loader();
-            mod.initTool(c, core);
-        }
-
-        function showHome() {
-            document.getElementById('workspaceView').classList.add('hidden');
-            document.getElementById('homeView').classList.remove('hidden');
-        }
-
-        document.getElementById('homeBtn').onclick = showHome;
-        document.getElementById('backBtn').onclick = showHome;
-        document.getElementById('navHome').onclick = showHome;
-        document.getElementById('navDoc').onclick = () => openTool('word-to-pdf');
-        document.getElementById('navImg').onclick = () => openTool('bg-remover');
-        document.getElementById('themeBtn').onclick = core.toggleTheme;
-        document.getElementById('globalSearch').oninput = (e) => { document.getElementById('mobileSearch').value = e.target.value; renderGrids(); };
-        document.getElementById('mobileSearch').oninput = (e) => { document.getElementById('globalSearch').value = e.target.value; renderGrids(); };
-        document.querySelectorAll('.cat-pill').forEach(b => {
-            b.onclick = () => {
-                activeCat = b.dataset.cat;
-                document.querySelectorAll('.cat-pill').forEach(x => x.className = 'cat-pill px-3 py-1 rounded-full text-xs font-semibold bg-white border border-slate-200');
-                b.className = 'cat-pill px-3 py-1 rounded-full text-xs font-bold bg-slate-900 text-white';
-                renderGrids();
-            };
+        themeBtn.addEventListener('click', () => {
+            htmlEl.classList.toggle('dark');
+            const isDark = htmlEl.classList.contains('dark');
+            localStorage.setItem('pd_theme', isDark ? 'dark' : 'light');
+            themeBtn.textContent = isDark ? '☀️' : '🌙';
         });
 
-        renderGrids();
+        async function loadDownloadStats() {
+            const totalEl = document.getElementById('totalDownloads');
+            const latestEl = document.getElementById('latestDownloads');
+            const apiUrl = 'https://api.github.com/repos/lamri1/toolbox-free/releases';
+
+            try {
+                const res = await fetch(apiUrl, { headers: { 'Accept': 'application/vnd.github+json' } });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const releases = await res.json();
+
+                let total = 0;
+                let latestZipCount = 0;
+
+                releases.forEach((rel, index) => {
+                    const assets = Array.isArray(rel.assets) ? rel.assets : [];
+                    assets.forEach(asset => {
+                        const count = Number(asset.download_count || 0);
+                        total += count;
+                        if (index === 0 && asset.name === 'ProDownloader-win64.zip') {
+                            latestZipCount = count;
+                        }
+                    });
+                });
+
+                totalEl.textContent = total.toLocaleString('en-US');
+                latestEl.textContent = latestZipCount.toLocaleString('en-US');
+            } catch {
+                totalEl.textContent = 'N/A';
+                latestEl.textContent = 'N/A';
+            }
+        }
+
+        loadDownloadStats();
     </script>
 </body>
 </html>
