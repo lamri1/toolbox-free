@@ -68,12 +68,19 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-3">
-                <a href="https://github.com/lamri1/toolbox-free/releases/latest/download/ProDownloader-win64.zip"
-                   download
-                   class="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-blue-600/25 transition">
+                <button type="button"
+                        id="downloadBtn"
+                        class="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-500 disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold text-sm sm:text-base shadow-lg shadow-blue-600/25 transition">
                     <span>⬇</span>
-                    <span>Download ProDownloader (ZIP)</span>
-                </a>
+                    <span id="downloadBtnText">Download ProDownloader (ZIP)</span>
+                </button>
+
+                <button type="button"
+                        id="cancelDownloadBtn"
+                        class="hidden inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-rose-600/25 transition">
+                    <span>✕</span>
+                    <span>Cancel Download</span>
+                </button>
 
                 <a href="https://github.com/lamri1/toolbox-free/releases"
                    target="_blank"
@@ -81,6 +88,20 @@
                    class="inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold text-sm sm:text-base border border-slate-700 transition">
                     <span>Release Notes</span>
                 </a>
+            </div>
+
+            <!-- Download Progress / Status -->
+            <div id="downloadStatusBox" class="hidden mt-5 rounded-2xl bg-slate-950/70 border border-slate-800 p-4 space-y-2.5">
+                <div class="flex items-center justify-between text-xs font-mono">
+                    <span id="downloadStatusText" class="text-slate-300">Preparing download...</span>
+                    <span id="downloadPercentText" class="text-sky-400 font-bold">0%</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+                    <div id="downloadProgressBar" class="h-full w-0 bg-blue-500 transition-all duration-150"></div>
+                </div>
+                <div class="text-[11px] text-slate-400">
+                    Fallback: <a href="https://github.com/lamri1/toolbox-free/releases/latest/download/ProDownloader-win64.zip" download class="underline text-sky-400 hover:text-sky-300">Direct browser link</a>
+                </div>
             </div>
         </section>
 
@@ -150,6 +171,126 @@
             const isDark = htmlEl.classList.contains('dark');
             localStorage.setItem('pd_theme', isDark ? 'dark' : 'light');
             themeBtn.textContent = isDark ? '☀️' : '🌙';
+        });
+
+        // Download with Cancel support (AbortController)
+        const RELEASE_URL = 'https://github.com/lamri1/toolbox-free/releases/latest/download/ProDownloader-win64.zip';
+        const FILE_NAME = 'ProDownloader-win64.zip';
+
+        const downloadBtn = document.getElementById('downloadBtn');
+        const downloadBtnText = document.getElementById('downloadBtnText');
+        const cancelDownloadBtn = document.getElementById('cancelDownloadBtn');
+        const statusBox = document.getElementById('downloadStatusBox');
+        const statusText = document.getElementById('downloadStatusText');
+        const percentText = document.getElementById('downloadPercentText');
+        const progressBar = document.getElementById('downloadProgressBar');
+
+        let abortController = null;
+
+        function formatMB(bytes) {
+            return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+        }
+
+        function setDownloadingUI(active) {
+            downloadBtn.disabled = active;
+            downloadBtnText.textContent = active ? 'Downloading...' : 'Download ProDownloader (ZIP)';
+            cancelDownloadBtn.classList.toggle('hidden', !active);
+            statusBox.classList.remove('hidden');
+        }
+
+        async function startDownload() {
+            abortController = new AbortController();
+            setDownloadingUI(true);
+            progressBar.style.width = '0%';
+            percentText.textContent = '0%';
+            statusText.textContent = 'Connecting to GitHub Releases...';
+
+            try {
+                const res = await fetch(RELEASE_URL, { signal: abortController.signal });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+
+                const contentLength = Number(res.headers.get('content-length') || 0);
+                const reader = res.body && res.body.getReader ? res.body.getReader() : null;
+
+                if (!reader) {
+                    const blob = await res.blob();
+                    triggerBlobDownload(blob, FILE_NAME);
+                    percentText.textContent = '100%';
+                    progressBar.style.width = '100%';
+                    statusText.textContent = 'Download completed.';
+                    return;
+                }
+
+                const chunks = [];
+                let received = 0;
+
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    chunks.push(value);
+                    received += value.length;
+
+                    if (contentLength > 0) {
+                        const pct = Math.min(100, Math.round((received / contentLength) * 100));
+                        progressBar.style.width = pct + '%';
+                        percentText.textContent = pct + '%';
+                        statusText.textContent = `Downloading ${formatMB(received)} / ${formatMB(contentLength)}`;
+                    } else {
+                        statusText.textContent = `Downloading ${formatMB(received)}...`;
+                        percentText.textContent = '...';
+                    }
+                }
+
+                const blob = new Blob(chunks, { type: 'application/zip' });
+                triggerBlobDownload(blob, FILE_NAME);
+
+                progressBar.style.width = '100%';
+                percentText.textContent = '100%';
+                statusText.textContent = 'Download completed.';
+            } catch (err) {
+                if (err && err.name === 'AbortError') {
+                    statusText.textContent = 'Download cancelled.';
+                    percentText.textContent = 'Cancelled';
+                    progressBar.classList.remove('bg-blue-500');
+                    progressBar.classList.add('bg-rose-500');
+                } else {
+                    // Fallback if CORS blocks streaming fetch
+                    statusText.textContent = 'Stream blocked; starting direct browser download...';
+                    const a = document.createElement('a');
+                    a.href = RELEASE_URL;
+                    a.download = FILE_NAME;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                }
+            } finally {
+                abortController = null;
+                downloadBtn.disabled = false;
+                downloadBtnText.textContent = 'Download ProDownloader (ZIP)';
+                cancelDownloadBtn.classList.add('hidden');
+                setTimeout(() => {
+                    progressBar.classList.remove('bg-rose-500');
+                    progressBar.classList.add('bg-blue-500');
+                }, 400);
+            }
+        }
+
+        function triggerBlobDownload(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+        }
+
+        downloadBtn.addEventListener('click', startDownload);
+        cancelDownloadBtn.addEventListener('click', () => {
+            if (abortController) {
+                abortController.abort();
+            }
         });
 
         async function loadDownloadStats() {
